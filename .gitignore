@@ -1,0 +1,6 @@
+PROYECTO.md
+firestore.rules
+firebase.json
+.firebaserc
+*.log
+.DS_Store

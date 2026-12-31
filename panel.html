@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de respuestas</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1210);--ink:light-dark(#231815,#f6ece8);--soft:light-dark(#6b5a54,#c4b0a8);--line:light-dark(#d9cdc8,#4b3832);--track:#a93a22;--pick:light-dark(#fbe9e4,#43221a);--acc:light-dark(#a93a22,#ff9478)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.1;margin:0}
+header{background:var(--track);color:#fff;padding:18px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:32px;flex:1 1 220px}h2{font-size:36px}h3{font-size:24px;margin:30px 0 8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:9px 18px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+header button{color:#fff;border-color:#fff}.main{background:var(--track);border-color:var(--track);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#msg{padding:16px max(4vw,16px) 0;margin:0}#msg:empty{display:none}
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;padding:24px max(4vw,16px) 60px;max-width:1240px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+nav{display:flex;flex-direction:column;gap:8px}
+nav button{text-align:left;color:var(--ink);border-color:var(--line);font-weight:400}
+nav button[aria-current=true]{background:var(--pick);border-color:var(--acc)}
+nav b,nav span{display:block}nav span,.soft{color:var(--soft);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+dl{margin:0}dl div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 24px;padding:12px 0;border-top:1px solid var(--line)}
+@media(max-width:560px){dl div{grid-template-columns:minmax(0,1fr)}}
+dt{color:var(--soft)}dd{margin:0;font-weight:500;white-space:pre-wrap}ul{margin:0;padding-left:18px}
+</style>
+</head>
+<body>
+<header><h1>Respuestas de clientes</h1><button id="link" hidden>Copiar enlace de la encuesta</button><button id="reload" hidden>Actualizar</button><button id="in" hidden>Entrar con Google</button><button id="out" hidden>Salir</button></header>
+<p id="msg" role="status">Cargando…</p>
+<main hidden><nav id="list" aria-label="Respuestas"></nav><article id="one"></article></main>
+<script type="module">
+import {FIREBASE,SDK} from './config.js';
+const $=i=>document.getElementById(i),main=document.querySelector('main');
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const say=m=>$('msg').textContent=m;
+const fmt=d=>d?d.toLocaleString('es',{dateStyle:'medium',timeStyle:'short'}):'sin fecha';
+const day=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'sin-fecha';
+let docs=[],sel=null;
+
+// Las respuestas vienen de internet: se neutraliza HTML, código y enlaces antes de llevarlas a Obsidian.
+const md=s=>String(s).replace(/</g,'&lt;').replace(/`/g,"'").replace(/\[\[/g,'[ [').replace(/\s*\n\s*/g,' / ');
+const name=r=>`Encuesta ${r.nombre} ${day(r.fecha)}`.replace(/[\\/:*?"<>|#^\[\]\n]/g,' ').replace(/\s+/g,' ').trim();
+const note=r=>`---\ncliente: ${JSON.stringify(r.nombre)}\ncontacto: ${JSON.stringify(r.contacto)}\nfecha: ${day(r.fecha)}\ntags: [cliente, encuesta]\n---\n\n# ${md(r.nombre)}\n`+
+  r.secs.map(s=>`\n## ${md(s.t)}\n`+s.r.map(q=>`- **${md(q.p)}**\n`+q.v.map(v=>`  - ${md(v)}\n`).join('')).join('')).join('')+'\n## Mis notas\n\n';
+
+function parse(d){let secs=[];
+  try{secs=JSON.parse(d.datos).map(s=>({t:String(s.t),r:s.r.map(q=>({p:String(q.p),v:[].concat(q.v).map(String)}))}))}catch{}
+  return {nombre:String(d.nombre),contacto:String(d.contacto||''),fecha:d.creado?.toDate?.()||null,secs}}
+
+function draw(){
+  $('list').replaceChildren(...docs.map(r=>{const b=el('button',{onclick(){sel=r.id;draw()}},el('b',{textContent:r.nombre}),el('span',{textContent:fmt(r.fecha)}));b.setAttribute('aria-current',r.id===sel);return b}));
+  const r=docs.find(d=>d.id===sel);if(!r)return $('one').replaceChildren();
+  const btn=(t,f,c='')=>el('button',{textContent:t,className:c,onclick:f});
+  $('one').replaceChildren(el('h2',{textContent:r.nombre}),el('div',{className:'soft',textContent:[r.contacto,fmt(r.fecha)].filter(Boolean).join(' · ')}),
+    el('div',{className:'btns'},
+      btn('Guardar en Obsidian',()=>{location.href=`obsidian://new?file=${encodeURIComponent('Clientes/'+name(r))}&content=${encodeURIComponent(note(r))}`},'main'),
+      btn('Descargar nota',()=>{const u=URL.createObjectURL(new Blob([note(r)],{type:'text/markdown'}));el('a',{href:u,download:name(r)+'.md'}).click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}),
+      btn('Borrar',async()=>{if(!confirm(`¿Borrar la respuesta de ${r.nombre}? No se puede deshacer.`))return;try{await F.deleteDoc(F.doc(db,'respuestas',r.id));sel=null;await load()}catch{say('No se pudo borrar.')}})),
+    ...(r.secs.length?r.secs:[{t:'No se pudieron leer los detalles',r:[]}]).flatMap(s=>[el('h3',{textContent:s.t}),el('dl',{},...s.r.map(q=>el('div',{},el('dt',{textContent:q.p}),q.v.length>1?el('dd',{},el('ul',{},...q.v.map(v=>el('li',{textContent:v})))):el('dd',{textContent:q.v[0]||''}))))]));
+}
+let F,db;
+async function load(){
+  say('Cargando respuestas…');
+  try{const s=await F.getDocs(F.query(F.collection(db,'respuestas'),F.orderBy('creado','desc'),F.limit(200)));
+    docs=s.docs.map(d=>({id:d.id,...parse(d.data())}));sel=docs.some(d=>d.id===sel)?sel:docs[0]?.id;
+    main.hidden=!docs.length;say(docs.length?'':'Todavía no hay respuestas. Mande el enlace de la encuesta a su cliente.');draw()
+  }catch(e){main.hidden=true;say(e.code==='permission-denied'?'Esta cuenta no tiene permiso para ver las respuestas. Salga y entre con la cuenta del dueño.':'No se pudieron cargar las respuestas. Revise su internet y presione «Actualizar».')}
+}
+if(!FIREBASE.projectId)say('Falta conectar Firebase: complete config.js.');
+else try{
+  const [{initializeApp},A,f]=await Promise.all(['app','auth','firestore-lite'].map(n=>import(`${SDK}firebase-${n}.js`)));
+  F=f;const app=initializeApp(FIREBASE),auth=A.getAuth(app);db=F.getFirestore(app);
+  $('in').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>say('No se pudo entrar: '+e.code));
+  $('out').onclick=()=>A.signOut(auth);$('reload').onclick=load;
+  $('link').onclick=async()=>{const u=new URL('./',location.href).href;try{await navigator.clipboard.writeText(u);say('Enlace copiado: '+u)}catch{say(u)}};
+  A.onAuthStateChanged(auth,u=>{$('in').hidden=!!u;for(const i of ['out','reload','link'])$(i).hidden=!u;
+    if(u)load();else{docs=[];main.hidden=true;draw();say('Entre con su cuenta de Google para ver las respuestas.')}});
+}catch{say('No se pudo cargar Firebase. Revise su internet y recargue la página.')}
+</script>
+</body>
+</html>

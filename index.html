@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encuesta app de entrenamiento</title>
+<meta name="description" content="Marque lo que necesita en su app de entrenamiento y agregue sus propias ideas.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1210);--ink:light-dark(#231815,#f6ece8);--soft:light-dark(#6b5a54,#c4b0a8);--line:light-dark(#d9cdc8,#4b3832);--track:#a93a22;--pick:light-dark(#fbe9e4,#43221a);--acc:light-dark(#a93a22,#ff9478);--err:light-dark(#b00020,#ffb3b3)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+header{background:var(--track);color:#fff;position:relative;overflow:hidden;padding:clamp(40px,7vw,84px) max(5vw,16px)}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header div{position:relative;max-width:1000px;margin:auto}@media(max-width:700px){header svg{opacity:.45}}
+h1{font-size:clamp(36px,6vw,54px);max-width:14em}
+header p{max-width:34em;margin:14px 0 0;font-size:18px}
+#bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);font-size:15px}
+#bar div{max-width:1000px;margin:auto;display:flex;gap:14px;align-items:center}
+progress{flex:1;height:8px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--track)}progress::-moz-progress-bar{background:var(--track)}
+form{max-width:1000px;margin:auto;padding:0 0 40px}
+@media(max-width:1111px){form{padding-inline:max(5vw,16px)}}
+section{padding:44px 0 12px;border-bottom:1px solid var(--line)}
+h2{font-size:34px}
+section>p{color:var(--soft);margin:8px 0 0;max-width:42em}
+fieldset{border:0;padding:0;margin:28px 0}
+legend,.lab{display:block;font-weight:600;padding:0;margin-bottom:10px}
+small{font-size:14px;font-weight:400;color:var(--soft);margin-left:6px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
+.op{display:flex;gap:12px;align-items:center;min-height:48px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;line-height:1.3;overflow-wrap:anywhere}
+.op:hover{border-color:var(--acc)}
+.op:has(:checked){background:var(--pick);border-color:var(--acc)}
+.op input{accent-color:var(--track);width:20px;height:20px;flex:none;margin:0}
+.add{display:flex;gap:8px;margin-top:8px}.add button{flex:none}
+input[type=text],textarea{font:inherit;font-size:16px;width:100%;color:inherit;background:transparent;border:1px solid var(--soft);border-radius:8px;padding:11px 14px;min-height:46px}
+textarea{min-height:100px;resize:vertical;display:block}
+button{font:inherit;font-weight:600;min-height:46px;padding:10px 20px;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.main{background:var(--track);border-color:var(--track);color:#fff;font-size:18px;padding:13px 28px}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#msg{font-weight:600;min-height:1.5em;margin:16px 0 0}#msg.bad{color:var(--err)}
+details{margin-top:18px}summary{cursor:pointer;min-height:44px;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 inherit;font-family:inherit;border:1px solid var(--line);border-radius:8px;padding:16px;margin:0}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" opacity=".32"><path d="M700 480C760 250 940 90 1240 60"/><path d="M790 480C845 300 990 175 1240 145"/><path d="M880 480C930 350 1045 260 1240 230"/><path d="M970 480C1010 400 1095 340 1240 315"/></g></svg>
+<div><h1>Cuéntenos cómo quiere su app de entrenamiento</h1>
+<p>Marque todo lo que le sirva y agregue lo que falte. No necesita saber de tecnología: si duda, elija «No sé». Sus respuestas se guardan en este dispositivo mientras avanza.</p></div>
+</header>
+<div id="bar"><div><progress id="prog" value="0" max="1" aria-label="Avance"></progress><span id="cnt"></span></div></div>
+<form id="f" novalidate><div id="secs"></div>
+<section style="border:0"><h2>Enviar respuestas</h2><p>Presione «Enviar» una sola vez. No importa si dejó preguntas sin responder.</p>
+<div class="btns"><button type="submit" class="main" id="send">Enviar</button><button type="button" id="copy">Copiar respuestas</button><button type="button" id="down">Descargar</button></div>
+<p id="msg" role="status"></p>
+<details id="det"><summary>Revisar mis respuestas</summary><pre id="res"></pre></details>
+<button type="button" id="clear">Borrar todo</button></section>
+</form>
+<script>
+{
+/* Tipos: m = varias opciones, u = una sola, t = texto corto, a = texto largo */
+const NS='No sé, recomiéndeme';
+const S=[
+['Usted y su equipo','Para saber quién usará la app y de qué tamaño debe ser.',[
+ ['nombre','t','Su nombre','obligatorio'],
+ ['contacto','t','Teléfono o correo'],
+ ['deporte','m','¿Qué entrena?',,['Atletismo o running','Ciclismo','Fútbol','Gimnasio o fuerza','Natación','Triatlón','Entrenamiento funcional']],
+ ['cantidad','u','¿Cuántas personas entrena hoy?',,['1 a 10','11 a 30','31 a 100','Más de 100']],
+ ['menores','u','¿Entrena a menores de edad?','se necesitaría permiso de los padres',['Sí','No','Algunos']],
+ ['quien','m','¿Quién usará la app?',,['Solo yo','Mis deportistas','Otros entrenadores','Padres o tutores','Médico, fisioterapeuta o nutricionista']],
+ ['hoy','a','¿Cómo lleva el control hoy y qué le hace perder más tiempo?','cuaderno, Excel, WhatsApp, otra app']]],
+['Ficha de cada deportista','Todo lo que quiere ver al abrir el perfil de una persona.',[
+ ['ficha','m','Datos personales y físicos',,['Foto y datos personales','Contacto de emergencia','Peso y estatura','Medidas corporales','Porcentaje de grasa','Fotos de progreso','Objetivo personal','Nivel o categoría','Marcas y récords personales']],
+ ['salud','m','Salud','son datos sensibles: marque solo lo que de verdad usará',['Lesiones','Alergias','Enfermedades o condiciones','Medicamentos','Certificado médico y vencimiento','Grupo sanguíneo']]]],
+['Relojes','El reloj define qué se puede hacer. Pregunte a su equipo el modelo exacto: esta es la sección más importante.',[
+ ['marcas','m','¿Qué relojes usa su equipo?',,['Samsung Galaxy Watch','Google Pixel Watch','Apple Watch','Garmin','Huawei','Xiaomi o Redmi','Amazfit','Fitbit','Polar, Suunto o Coros','No tienen reloj','No sé']],
+ ['modelos','a','Escriba los modelos y cuántas personas tienen cada uno','ej.: Galaxy Watch 6, 4 personas'],
+ ['datos','m','¿Qué datos del reloj quiere ver en el teléfono?','depende de cada modelo',['Recorrido GPS en mapa','Distancia','Tiempo','Ritmo y velocidad','Frecuencia cardíaca','Zonas de esfuerzo','Calorías','Pasos','Desnivel o altitud','Sueño','Frecuencia cardíaca en reposo','Oxígeno en sangre']],
+ ['cuando','u','¿Cuándo necesita ver esos datos?','en vivo cuesta más y requiere internet durante el entrenamiento',['Al terminar el entrenamiento','En vivo mientras entrenan','Al terminar ahora, en vivo más adelante',NS]],
+ ['appreloj','u','¿Quiere una app propia dentro del reloj?','además de leer lo que el reloj ya registra',['Sí, es indispensable','Sería bueno, en una segunda etapa','No, basta con recibir los datos',NS]],
+ ['enreloj','m','Si hubiera app en el reloj, ¿qué debería hacer?',,['Iniciar, pausar y terminar','Mostrar la rutina del día','Contar series y repeticiones','Cronómetro e intervalos','Vibrar al salir de la zona de esfuerzo','Funcionar sin llevar el teléfono','Botón de emergencia']]]],
+['Entrenamientos','Lo que usted asigna y lo que el deportista cumple.',[
+ ['plan','m','Planificación',,['Crear rutinas','Plan semanal o mensual','Asignar a una persona','Asignar a un grupo','Biblioteca de ejercicios con video','Plantillas reutilizables','Calendario de competencias']],
+ ['segui','m','Seguimiento',,['Marcar entrenamiento cumplido','Control de asistencia','Registrar pesos y repeticiones','El deportista indica cansancio o dolor','Comentarios del entrenador','Pruebas físicas y resultados']]]],
+['Reportes y comunicación','Cómo quiere enterarse de lo que pasa con su equipo.',[
+ ['report','m','Reportes',,['Resumen de todo el equipo','Evolución por persona','Comparar deportistas','Comparar plan con lo realizado','Ranking del equipo','Descargar en PDF','Descargar en Excel']],
+ ['avisos','m','Avisos y mensajes',,['Recordar entrenamientos','Avisar si alguien no entrenó','Avisar esfuerzo demasiado alto','Mensajes dentro de la app','Anuncios al grupo','Enviar por WhatsApp']],
+ ['pagos','m','Administración',,['Control de mensualidades','Aviso de pago vencido','Cobro dentro de la app','Gestionar varias sedes o grupos']]]],
+['Privacidad y uso','La ubicación y la salud de las personas requieren su permiso.',[
+ ['ver','u','¿Qué puede ver cada deportista?',,['Solo sus propios datos','Sus datos y el ranking','Los datos de todo el equipo',NS]],
+ ['permiso','u','¿Su equipo está de acuerdo en compartir ubicación y datos de salud?',,['Sí, todos','Algunos','Todavía no les pregunté']],
+ ['tel','u','¿Qué teléfonos usa su equipo?','Android y iPhone son desarrollos distintos',['Todos Android','Todos iPhone','De los dos','No sé']],
+ ['offline','u','¿Debe funcionar sin internet?',,['Sí, entrenamos sin señal','No hace falta',NS]],
+ ['pc','u','¿Quiere ver todo también en una computadora?',,['Sí','Más adelante','No']]]],
+['Prioridades, plazo y presupuesto','Para proponerle una primera versión útil y luego hacerla crecer.',[
+ ['top','a','¿Cuáles son las 3 cosas sin las que la app no le serviría?'],
+ ['plazo','u','¿Para cuándo la necesita?',,['1 a 2 meses','3 a 4 meses','6 meses o más','Sin apuro']],
+ ['fecha','t','¿Hay alguna fecha importante?','competencia, inicio de temporada'],
+ ['pres','t','¿Qué presupuesto aproximado tiene?','opcional; incluya la moneda'],
+ ['mensual','u','¿Acepta un costo mensual de servidor y mantenimiento?',,['Sí','Depende del monto','No','Necesito más información']],
+ ['dist','u','¿Cómo quiere distribuirla?',,['Solo para mi equipo','Pública en Google Play','Venderla a otros entrenadores',NS]],
+ ['marca','t','¿Tiene nombre, logo o colores para la app?'],
+ ['ref','a','¿Hay alguna app que le guste? ¿Qué copiaría de ella?'],
+ ['libre','a','¿Qué más le gustaría que haga?','escriba cualquier idea']]]];
+
+const KEY='encuesta-entrenador-v1', $=i=>document.getElementById(i), Q=S.flatMap(s=>s[2]);
+let st={v:{},x:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v&&o.x)st=o}catch{}
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const val=id=>st.v[id];
+const has=id=>Array.isArray(val(id))?val(id).length>0:!!(val(id)||'').trim();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}
+  const n=Q.filter(q=>has(q[0])).length;$('prog').max=Q.length;$('prog').value=n;$('cnt').textContent=`${n} de ${Q.length} respondidas`;$('res').textContent=text()};
+
+function text(){
+  let r='*ENCUESTA: APP DE ENTRENAMIENTO*\n';
+  for(const [t,,qs] of S){const a=qs.filter(q=>has(q[0]));if(!a.length)continue;
+    r+=`\n*${t}*\n`+a.map(([id,,l])=>`${l}: ${Array.isArray(val(id))?val(id).join(', '):val(id).trim()}`).join('\n')+'\n'}
+  return r}
+
+function option(id,k,o,box){
+  const i=el('input',{type:k==='u'?'radio':'checkbox',name:id,value:o});
+  i.checked=k==='u'?val(id)===o:(val(id)||[]).includes(o);
+  i.onchange=()=>{st.v[id]=k==='u'?o:[...box.querySelectorAll('input:checked')].map(c=>c.value);save()};
+  box.append(el('label',{className:'op'},i,el('span',{textContent:o})));return i}
+
+function question([id,k,l,h,ops]){
+  const cap=[l];if(h)cap.push(el('small',{textContent:`(${h})`}));
+  if(k==='t'||k==='a'){
+    const i=el(k==='a'?'textarea':'input',{id:'q-'+id,value:val(id)||'',maxLength:k==='a'?1500:200});if(k==='t')i.type='text';
+    i.oninput=()=>{st.v[id]=i.value;save()};
+    return el('fieldset',{},el('label',{className:'lab',htmlFor:i.id},...cap),i)}
+  const box=el('div',{className:'ops'}),fs=el('fieldset',{},el('legend',{},...cap),box);
+  [...ops,...(st.x[id]||[])].forEach(o=>option(id,k,o,box));
+  if(k==='m'){
+    const t=el('input',{type:'text',id:'x-'+id,placeholder:'Agregar otra opción',maxLength:120,ariaLabel:'Agregar otra opción a: '+l}),b=el('button',{type:'button',textContent:'Agregar'});
+    const add=()=>{const o=t.value.trim();if(!o)return;t.value='';
+      const old=[...box.querySelectorAll('input')].find(c=>c.value.toLowerCase()===o.toLowerCase());
+      if(old)old.checked=true;else{(st.x[id]??=[]).push(o);option(id,k,o,box).checked=true}
+      box.querySelector('input').onchange()};
+    b.onclick=add;t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+    fs.append(el('div',{className:'add'},t,b))}
+  return fs}
+
+const draw=()=>{$('secs').replaceChildren(...S.map(([t,d,qs])=>el('section',{},el('h2',{textContent:t}),el('p',{textContent:d}),...qs.map(question))));save()};
+const say=(m,bad)=>{$('msg').textContent=m;$('msg').className=bad?'bad':''};
+const ready=()=>{
+  document.querySelectorAll('.add').forEach(a=>{if(a.firstChild.value.trim())a.lastChild.click()});
+  if(has('nombre'))return true;
+  say('Falta su nombre, al inicio de la encuesta.',1);$('q-nombre').focus();return false};
+const datos=()=>S.map(([t,,qs])=>({t,r:qs.filter(q=>has(q[0])).map(([id,,l])=>({p:l,v:Array.isArray(val(id))?val(id):[val(id).trim()]}))})).filter(s=>s.r.length);
+
+$('f').onsubmit=async e=>{e.preventDefault();if(!ready())return;
+  $('send').disabled=true;say('Enviando…');
+  try{
+    const {FIREBASE,SDK}=await import('./config.js');
+    if(!FIREBASE.projectId)throw 'config';
+    const [{initializeApp,getApps},{getFirestore,collection,addDoc,serverTimestamp}]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore-lite.js')]);
+    const app=getApps()[0]||initializeApp(FIREBASE);
+    await addDoc(collection(getFirestore(app),'respuestas'),{nombre:val('nombre').trim(),contacto:(val('contacto')||'').trim(),datos:JSON.stringify(datos()),creado:serverTimestamp()});
+    say('¡Gracias! Recibimos sus respuestas. Ya puede cerrar esta página.');$('send').textContent='Enviado';return
+  }catch(x){say(x==='config'?'El envío todavía no está activado. Sus respuestas siguen guardadas en este dispositivo.':'No se pudo enviar. Revise su internet e intente de nuevo; sus respuestas siguen guardadas aquí.',1)}
+  $('send').disabled=false};
+$('copy').onclick=async()=>{if(!ready())return;try{await navigator.clipboard.writeText(text());say('Respuestas copiadas.')}catch{$('det').open=true;say('No se pudo copiar. Seleccione el texto de abajo.',1)}};
+$('down').onclick=()=>{if(!ready())return;const u=URL.createObjectURL(new Blob([text()],{type:'text/plain;charset=utf-8'}));el('a',{href:u,download:'respuestas-encuesta.txt'}).click();setTimeout(()=>URL.revokeObjectURL(u),1e4);say('Archivo descargado.')};
+$('clear').onclick=()=>{if(confirm('¿Borrar todas sus respuestas?')){st={v:{},x:{}};draw();scrollTo(0,0)}};
+draw();
+}
+</script>
+</body>
+</html>
