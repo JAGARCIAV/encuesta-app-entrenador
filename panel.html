@@ -77,7 +77,7 @@ else try{
   F=f;const app=initializeApp(FIREBASE),auth=A.getAuth(app);db=F.getFirestore(app);
   $('in').onclick=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(e=>say('No se pudo entrar: '+e.code));
   $('out').onclick=()=>A.signOut(auth);$('reload').onclick=load;
-  $('link').onclick=async()=>{const u=new URL('./',location.href).href;try{await navigator.clipboard.writeText(u);say('Enlace copiado: '+u)}catch{say(u)}};
+  $('link').onclick=async()=>{const u=new URL('./?v=2',location.href).href;try{await navigator.clipboard.writeText(u);say('Enlace copiado: '+u)}catch{say(u)}};
   A.onAuthStateChanged(auth,u=>{$('in').hidden=!!u;for(const i of ['out','reload','link'])$(i).hidden=!u;
     if(u)load();else{docs=[];main.hidden=true;draw();say('Entre con su cuenta de Google para ver las respuestas.')}});
 }catch{say('No se pudo cargar Firebase. Revise su internet y recargue la página.')}

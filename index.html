@@ -201,6 +201,8 @@ $('copy').onclick=async()=>{if(!ready())return;try{await navigator.clipboard.wri
 $('down').onclick=()=>{if(!ready())return;const u=URL.createObjectURL(new Blob([text()],{type:'text/plain;charset=utf-8'}));el('a',{href:u,download:'respuestas-encuesta.txt'}).click();setTimeout(()=>URL.revokeObjectURL(u),1e4);say('Archivo descargado.')};
 $('clear').onclick=()=>{if(confirm('¿Borrar todas sus respuestas?')){st={v:{},x:{}};draw();scrollTo(0,0)}};
 draw();
+// WhatsApp guarda la vista previa por dirección: ?v=2 muestra la imagen nueva.
+if(!location.search)history.replaceState(null,'','?v=2'+location.hash);
 }
 </script>
 </body>
