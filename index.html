@@ -60,8 +60,6 @@ button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 #msg{font-weight:600;min-height:1.5em;margin:16px 0 0}#msg.bad{color:var(--err)}
-details{margin-top:18px}summary{cursor:pointer;min-height:44px;font-weight:600}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 inherit;font-family:inherit;border:1px solid var(--line);border-radius:8px;padding:16px;margin:0}
 dialog{border:0;padding:0;margin:auto;width:min(440px,calc(100vw - 32px));border-radius:20px;overflow:hidden;background:var(--bg);color:var(--ink);text-align:center;box-shadow:0 24px 70px #0008}
 dialog::backdrop{background:#1b1210b8}
 dialog[open]{animation:sube .35s ease-out}
@@ -96,13 +94,12 @@ dialog[open] .aro{animation:traza .5s .15s ease-out backwards}dialog[open] .vist
 <div id="bar"><div><progress id="prog" value="0" max="1" aria-label="Avance"></progress><span id="cnt"></span></div></div>
 <form id="f" novalidate><div id="secs"></div>
 <section style="border:0"><h2>Enviar respuestas</h2><p>Presione «Enviar» una sola vez. No importa si dejó preguntas sin responder.</p>
-<div class="btns"><button type="submit" class="main" id="send">Enviar</button><button type="button" id="copy">Copiar respuestas</button><button type="button" id="down">Descargar</button></div>
+<div class="btns"><button type="submit" class="main" id="send">Enviar</button></div>
 <p id="msg" role="status"></p>
-<details id="det"><summary>Revisar mis respuestas</summary><pre id="res"></pre></details>
-<button type="button" id="clear">Borrar todo</button></section>
+</section>
 </form>
 <dialog id="ok" aria-labelledby="okt"><svg class="tapa" viewBox="0 0 440 170" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path class="pulso" pathLength="1" stroke-width="4" opacity=".45" d="M0 88H70l14-26 22 56 24-84 20 72 10-18H280l14-26 22 56 24-84 20 72 10-18H440"/><circle cx="220" cy="85" r="54" fill="#a93a22" stroke="none"/><circle class="aro" pathLength="1" cx="220" cy="85" r="46" stroke-width="7"/><path class="visto" pathLength="1" stroke-width="10" d="M199 87l15 15 28-32"/></g></svg>
-<div><h2 id="okt">¡Respuestas enviadas!</h2><p id="okp"></p><div class="btns"><button type="button" class="main" id="okc">Listo</button><button type="button" id="okd">Descargar una copia</button></div></div></dialog>
+<div><h2 id="okt">¡Respuestas enviadas!</h2><p id="okp"></p><div class="btns"><button type="button" class="main" id="okc">Listo</button></div></div></dialog>
 <script>
 {
 /* Tipos: m = varias opciones, u = una sola, t = texto corto, a = texto largo */
@@ -157,13 +154,7 @@ const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.ap
 const val=id=>st.v[id];
 const has=id=>Array.isArray(val(id))?val(id).length>0:!!(val(id)||'').trim();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}
-  const n=Q.filter(q=>has(q[0])).length;$('prog').max=Q.length;$('prog').value=n;$('cnt').textContent=`${n} de ${Q.length} respondidas`;$('res').textContent=text()};
-
-function text(){
-  let r='*ENCUESTA: APP DE ENTRENAMIENTO*\n';
-  for(const [t,,qs] of S){const a=qs.filter(q=>has(q[0]));if(!a.length)continue;
-    r+=`\n*${t}*\n`+a.map(([id,,l])=>`${l}: ${Array.isArray(val(id))?val(id).join(', '):val(id).trim()}`).join('\n')+'\n'}
-  return r}
+  const n=Q.filter(q=>has(q[0])).length;$('prog').max=Q.length;$('prog').value=n;$('cnt').textContent=`${n} de ${Q.length} respondidas`};
 
 function option(id,k,o,box){
   const i=el('input',{type:k==='u'?'radio':'checkbox',name:id,value:o});
@@ -208,10 +199,7 @@ $('f').onsubmit=async e=>{e.preventDefault();if(!ready())return;
     say('¡Gracias! Recibimos sus respuestas. Ya puede cerrar esta página.');$('send').textContent='Enviado ✓';$('okp').textContent=`Gracias, ${val('nombre').trim()}. Recibimos sus respuestas correctamente. Ya puede cerrar esta página.`;$('ok').showModal();return
   }catch(x){say(x==='config'?'El envío todavía no está activado. Sus respuestas siguen guardadas en este dispositivo.':'No se pudo enviar. Revise su internet e intente de nuevo; sus respuestas siguen guardadas aquí.',1)}
   $('send').disabled=false};
-$('copy').onclick=async()=>{if(!ready())return;try{await navigator.clipboard.writeText(text());say('Respuestas copiadas.')}catch{$('det').open=true;say('No se pudo copiar. Seleccione el texto de abajo.',1)}};
-$('down').onclick=()=>{if(!ready())return;const u=URL.createObjectURL(new Blob([text()],{type:'text/plain;charset=utf-8'}));el('a',{href:u,download:'respuestas-encuesta.txt'}).click();setTimeout(()=>URL.revokeObjectURL(u),1e4);say('Archivo descargado.')};
-$('okc').onclick=()=>$('ok').close();$('okd').onclick=()=>$('down').click();
-$('clear').onclick=()=>{if(confirm('¿Borrar todas sus respuestas?')){st={v:{},x:{}};draw();scrollTo(0,0)}};
+$('okc').onclick=()=>$('ok').close();
 draw();
 // WhatsApp guarda la vista previa por dirección: ?v=2 muestra la imagen nueva.
 if(!location.search)history.replaceState(null,'','?v=2'+location.hash);
